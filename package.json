@@ -1,0 +1,34 @@
+{
+  "name": "landlocker",
+  "version": "1.0.0",
+  "description": "[![DONATE](https://img.shields.io/badge/Donate-PayPal-green.svg)](https://www.paypal.me/GabrielBondoc09) [![TWITTER](https://img.shields.io/twitter/follow/IndeedItzGab)](https://x.com/IndeedItzGab?t=UL3bhR8CksHJSWn89duhuA&s=09) [![DISCORD](https://badgen.net/badge/icon/discord?icon=discord&label)](https://discord.gg/23vG3Np6AH)",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build": "tsc",
+    "watch": "tsc --watch"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/indeeditzgab/landlocker.git"
+  },
+  "keywords": [],
+  "author": "IndeedItzGab",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/indeeditzgab/landlocker/issues"
+  },
+  "homepage": "https://github.com/indeeditzgab/landlocker#readme",
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "@minecraft/server": "^2.12.0-beta.1.26.66-stable",
+    "@minecraft/server-ui": "^2.4.0-beta.1.26.66-stable",
+    "form-data": "^4.0.6",
+    "node-fetch": "^3.3.2"
+  }
+}

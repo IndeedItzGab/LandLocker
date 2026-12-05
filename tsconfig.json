@@ -1,0 +1,20 @@
+
+{
+  "compilerOptions": {
+    "target": "ES2021",
+    "module": "ES2020",
+    "moduleResolution": "Bundler",
+
+    "allowJs": true,
+    "strict": true,
+    "noEmitOnError": true,
+    "removeComments": true,
+
+    "rootDir": "./src",
+    "outDir": "./BP/scripts",
+
+    "skipLibCheck": true
+  },
+  "include": ["src/**/*.ts", "src/messages.js"],
+  "exclude": ["node_modules"]
+}

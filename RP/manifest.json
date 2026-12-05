@@ -1,0 +1,28 @@
+{
+	"format_version": 2,
+	"header": {
+		"name": "LandLocker §r(§a1.0.0)",
+		"description": "s",
+		"uuid": "90405f57-8357-46f4-94f0-c57e7c9bc218",
+		"min_engine_version": [ 1, 26, 60 ],
+		"version": [ 1, 0, 0 ]
+	},
+	"modules": [
+		{
+			"type": "resources",
+			"uuid": "d307e38c-8c15-49f9-8ee3-16b08f4ab87f",
+			"version": [ 1, 0, 0 ]
+		}
+	],
+	"dependencies": [
+		{
+			"uuid": "d796a57a-9e0d-49d7-be0d-6a5d7ddfd260",
+			"version": [ 1, 1, 8 ]
+		}
+	],
+	"metadata": {
+		"authors": ["IndeedItzGab"],
+		"url": "https://github.com/IndeedItzGab/LandLocker",
+		"license": "All Rights Reserved unless otherwise explicitly stated."
+	}
+}

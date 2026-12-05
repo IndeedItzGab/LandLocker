@@ -23,7 +23,7 @@ This page provides details about configuring LandLocker from its configuration f
 
 ## Commands Setting
 ### Changing commands' namespace
-`commands.namespace: "land"`
+`commands.namespace: "landlocker:claims"`
 
 A command's namespace is `/<namespace>:claim`. It's a unique identifier for each add-on that uses custom slash commands.
 

@@ -1,0 +1,11 @@
+This update is a breaking change, most previous versions' data will be depricated.
+- The source code has been refactored to improve maintainability, readability, and reliability. This will avoid further minor issues for newly released versions.
+- Fixed several bugs and improved the overall performance of the plugin.
+  - Fixed trust commands features where users get full access to the land even with just containertrust, accesstrust, or permissiontrust.
+  - Some events resulting error messages
+- Revamped visualization particles into a solid cube blocks like it used to be before.
+- Improvement with visualization system for better clarity and user experience.
+- Removed `/adjustbonusclaimblocksall` slash command and added "everyone" and "all" parameter into `/adjustbonusclaimblock`.
+- Improvement with administrative commands' flexibility where it can be ran through command black or server's console if applicable
+- Added claim deletion warning for `/deleteclaim` slash command
+- Players without a single item in their inventories protection has been disabled by default.

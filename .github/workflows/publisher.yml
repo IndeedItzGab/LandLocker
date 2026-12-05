@@ -1,0 +1,110 @@
+
+name: Publisher
+
+on:
+  workflow_dispatch:
+    inputs:
+      status:
+        description: "Release Status"
+        required: true
+        default: "STABLE"
+        type: choice
+        options:
+          - STABLE
+          - BETA
+          - ALPHA
+
+      version:
+        description: "Release Version"
+        required: true
+        type: string
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment: Publisher
+
+    permissions:
+      contents: write
+
+    env:
+      PROJECT_NAME: ${{ vars.PROJECT_NAME }}
+      VERSION: ${{ inputs.version }}
+      STATUS: ${{ inputs.status }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      # Install dependencies from package-lock.json
+      - name: Install dependencies
+        run: npm ci
+
+      # Compile TypeScript into JavaScript
+      - name: Build TypeScript
+        run: npm run build
+
+      # Create the Bedrock mcpack
+      
+      - name: Compression Session
+        run: |
+          FILE_NAME="${PROJECT_NAME}-${VERSION} (${STATUS}).mcaddon"
+          echo "FILE_NAME=$FILE_NAME" >> "$GITHUB_ENV"
+
+          mkdir -p temp_pack/BP temp_pack/RP
+
+          cp -r BP/. temp_pack/BP/
+          cp -r RP/. temp_pack/RP/
+
+          cd temp_pack
+          zip -r "../$FILE_NAME" BP RP
+
+
+      # Prepare release notes
+      - name: Prepare Changelog
+        run: |
+          {
+            echo "# ${PROJECT_NAME} V${VERSION}"
+            echo
+            cat CHANGELOG.md
+          } > release-notes.md
+
+      # Create and push Git tag
+      - name: Upload Git Tag
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          git tag -a "$VERSION" -F CHANGELOG.md
+          git push origin "$VERSION"
+
+      # Create GitHub Release and upload mcpack
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          tag_name: ${{ inputs.version }}
+          name: ${{ vars.PROJECT_NAME }} V${{ inputs.version }}
+          body_path: release-notes.md
+          prerelease: ${{ inputs.status != 'STABLE' }}
+          files: ${{ env.FILE_NAME }}
+
+      # CurseForge uploader and Discord notifier
+      - name: CurseForge Uploader and Discord Notifier
+        run: node .github/workflows/utils/mainUtils.js
+        env:
+          ROLE: ${{ vars.ROLE }}
+          PROJECT_NAME: ${{ vars.PROJECT_NAME }}
+          THREAD_ID: ${{ vars.THREAD_ID }}
+          CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          VERSION: ${{ inputs.version }}
+          FILE_NAME: ${{ env.FILE_NAME }}
+          GITHUB_RELEASE: https://github.com/${{ github.repository }}/releases/tag/${{ inputs.version }}
