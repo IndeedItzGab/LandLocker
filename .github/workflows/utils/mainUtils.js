@@ -41,6 +41,10 @@ async function curseforgeUpload() {
   const form = new FormData();
   const filePath = path.resolve(process.env.FILE_NAME);
 
+  if (!fs.existsSync(filePath)) {
+    throw new Error(`File not found: ${filePath}`);
+  }
+
   form.append("file", fs.createReadStream(filePath));
   form.append("metadata",
     JSON.stringify({
@@ -61,6 +65,26 @@ async function curseforgeUpload() {
     }
   );
 
-  const text = await res.text();
-  return JSON.parse(text).id;
+  const responseText = await res.text();
+
+  console.log("CurseForge Status:", res.status);
+  console.log("CurseForge Response:", responseText);
+
+  if (!res.ok) {
+    throw new Error(`CurseForge upload failed (${res.status}): ${responseText}`);
+  }
+
+  let data;
+
+  try {
+    data = JSON.parse(responseText);
+  } catch {
+    throw new Error(`Invalid JSON response: ${responseText}`);
+  }
+
+  if (!data.id) {
+    throw new Error(`CurseForge response does not contain an ID: ${responseText}`);
+  }
+
+  return data.id;
 }
