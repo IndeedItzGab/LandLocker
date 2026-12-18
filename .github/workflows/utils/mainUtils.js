@@ -1,12 +1,11 @@
-import fs from "fs"
-import fetch from "node-fetch"
-import FormData from "form-data"
+import fs from "fs";
 import path from "path";
 
 const changelog = fs.readFileSync("CHANGELOG.md", "utf8");
 
 (async () => {
   const curseForgeFileID = await curseforgeUpload();
+  console.log(curseForgeFileID)
   const content = `
 # ${process.env.PROJECT_NAME} V${process.env.VERSION}
 ${changelog}
@@ -39,27 +38,38 @@ ${changelog}
 async function curseforgeUpload() {
   const form = new FormData();
   const filePath = path.resolve(process.env.FILE_NAME);
+  const file = await fs.promises.readFile(filePath);
 
-  form.append("file", fs.createReadStream(filePath));
-  form.append("metadata",
-    JSON.stringify({
-      changelog: process.env.CHANGELOG,
-      changelogType: "markdown",
-      gameVersion: [],
-      releaseType: "release",
-    })
-  );
+  form.append("file", new Blob([file]), path.basename(filePath));
+  form.append("metadata", JSON.stringify({
+    changelog,
+    changelogType: "markdown",
+    gameVersion: [],
+    releaseType: "release",
+  }));
 
-  const res = await fetch(`https://minecraft-bedrock.curseforge.com/api/projects/${process.env.CURSEFORGE_PROJECT_ID}/upload-file`,
-    {
-      method: "POST",
-      headers: {
-        "X-Api-Token": process.env.CURSEFORGE_TOKEN,
-      },
-      body: form,
-    }
-  );
+  const res = await fetch(`https://minecraft-bedrock.curseforge.com/api/projects/${process.env.CURSEFORGE_PROJECT_ID}/upload-file`, {
+    method: "POST",
+    headers: {
+      "X-Api-Token": process.env.CURSEFORGE_TOKEN,
+    },
+    body: form,
+  });
 
-  const text = await res.text();
-  return JSON.parse(text).id;
+  let data;
+  const responseText = await res.text();
+
+  if (!res.ok)
+    throw new Error(`CurseForge upload failed (${res.status}): ${responseText}`);
+
+  try {
+    data = JSON.parse(responseText);
+  } catch {
+    throw new Error(`Invalid JSON response: ${responseText}`);
+  }
+
+  if (!data.id)
+    throw new Error(`CurseForge response does not contain an ID: ${responseText}`);
+  
+  return data.id;
 }
