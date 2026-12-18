@@ -1,7 +1,6 @@
 import fs from "fs";
 import path from "path";
 
-// <@&${process.env.ROLE}>
 const changelog = fs.readFileSync("CHANGELOG.md", "utf8");
 
 (async () => {
@@ -15,6 +14,7 @@ ${changelog}
 - <:Github:1393587335979073698> [Github](${process.env.GITHUB_RELEASE})
 - <:CurseForge:1377993483800940584> [CurseForge](https://www.curseforge.com/minecraft-bedrock/scripts/${process.env.PROJECT_NAME}/files/${curseForgeFileID})
 
+<@&${process.env.ROLE}>
 -# You may need to wait for CurseForge to upload the file in order for you to download it. Therefore, you can either wait for the file in curseforge or download it directly from Github.`;
 
   const res = await fetch(process.env.DISCORD_WEBHOOK + `?thread_id=${process.env.THREAD_ID}`, {
@@ -48,26 +48,19 @@ async function curseforgeUpload() {
     releaseType: "release",
   }));
 
-  const res = await fetch(`https://minecraft-bedrock.curseforge.com/api/projects/${process.env.CURSEFORGE_PROJECT_ID}/upload-file`,
-    {
-      method: "POST",
-      headers: {
-        "X-Api-Token": process.env.CURSEFORGE_TOKEN,
-      },
-      body: form,
-    }
-  );
+  const res = await fetch(`https://minecraft-bedrock.curseforge.com/api/projects/${process.env.CURSEFORGE_PROJECT_ID}/upload-file`, {
+    method: "POST",
+    headers: {
+      "X-Api-Token": process.env.CURSEFORGE_TOKEN,
+    },
+    body: form,
+  });
 
+  let data;
   const responseText = await res.text();
-
-  console.log("CurseForge Status:", res.status);
-  console.log("CurseForge Response:", responseText);
 
   if (!res.ok)
     throw new Error(`CurseForge upload failed (${res.status}): ${responseText}`);
-  
-
-  let data;
 
   try {
     data = JSON.parse(responseText);
@@ -78,6 +71,5 @@ async function curseforgeUpload() {
   if (!data.id)
     throw new Error(`CurseForge response does not contain an ID: ${responseText}`);
   
-
   return data.id;
 }
