@@ -1,6 +1,4 @@
 import fs from "fs";
-import { readFile } from "fs/promises";
-import FormData from "form-data";
 import path from "path";
 
 // <@&${process.env.ROLE}>
@@ -40,12 +38,7 @@ ${changelog}
 async function curseforgeUpload() {
   const form = new FormData();
   const filePath = path.resolve(process.env.FILE_NAME);
-
-  if (!fs.existsSync(filePath)) {
-    throw new Error(`File not found: ${filePath}`);
-  }
-
-  const file = await readFile(filePath);
+  const file = await fs.promises.readFile(filePath);
 
   form.append("file", new Blob([file]), path.basename(filePath));
   form.append("metadata", JSON.stringify({
