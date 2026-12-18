@@ -1,6 +1,6 @@
-import fs from "fs"
-import fetch from "node-fetch"
-import FormData from "form-data"
+import fs from "fs";
+import { readFile } from "fs/promises";
+import FormData from "form-data";
 import path from "path";
 
 // <@&${process.env.ROLE}>
@@ -45,15 +45,15 @@ async function curseforgeUpload() {
     throw new Error(`File not found: ${filePath}`);
   }
 
-  form.append("file", fs.createReadStream(filePath));
-  form.append("metadata",
-    JSON.stringify({
-      changelog: process.env.CHANGELOG,
-      changelogType: "markdown",
-      gameVersion: [],
-      releaseType: "release",
-    })
-  );
+  const file = await readFile(filePath);
+
+  form.append("file", new Blob([file]), path.basename(filePath));
+  form.append("metadata", JSON.stringify({
+    changelog,
+    changelogType: "markdown",
+    gameVersion: [],
+    releaseType: "release",
+  }));
 
   const res = await fetch(`https://minecraft-bedrock.curseforge.com/api/projects/${process.env.CURSEFORGE_PROJECT_ID}/upload-file`,
     {
@@ -70,9 +70,9 @@ async function curseforgeUpload() {
   console.log("CurseForge Status:", res.status);
   console.log("CurseForge Response:", responseText);
 
-  if (!res.ok) {
+  if (!res.ok)
     throw new Error(`CurseForge upload failed (${res.status}): ${responseText}`);
-  }
+  
 
   let data;
 
@@ -82,9 +82,9 @@ async function curseforgeUpload() {
     throw new Error(`Invalid JSON response: ${responseText}`);
   }
 
-  if (!data.id) {
+  if (!data.id)
     throw new Error(`CurseForge response does not contain an ID: ${responseText}`);
-  }
+  
 
   return data.id;
 }
