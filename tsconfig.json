@@ -11,7 +11,8 @@
     "removeComments": true,
 
     "rootDir": "./src",
-    "outDir": "./BP/scripts",
+    //"outDir": "./BP/scripts",
+    "outDir": "/home/lenovo/Desktop/bedrock-server-1.26.71.1/development_behavior_packs/BP (LandLocker)/scripts",
 
     "skipLibCheck": true
   },

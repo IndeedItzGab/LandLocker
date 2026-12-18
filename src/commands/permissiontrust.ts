@@ -41,13 +41,14 @@ Utils.registerCommand(commandInformation, (origin, targetPlayerName: string) => 
   const c: LandInformation | null = Utils.isLand(player);
   const s: any = Utils.isSubLand(player);
   const isOwner: boolean = c?.owner?.id === player.persistentId || (!c?.owner && isAdmin);
+  const targetPlayerInfo: LandPlayerProperties = Database.fetch("landlocker:players", true).find((data: LandPlayerProperties) => data.name === targetPlayerName)
   let lands: LandInformation[] | null = Database.fetch("landlocker:claims", true) as LandInformation[];
 
   if(isOwner && !c ) return {
     message: messages.GrantPermissionNoClaim,
     status: CustomCommandStatus.Failure
   }
-  if(!["all", "public", "everyone"].includes(targetPlayerName.toLowerCase()) && (!(Database.fetch("landlocker:players", true) as LandPlayerProperties[]).some(data => data.name.toLowerCase() === targetPlayerName.toLowerCase()))) return {
+  if(!["all", "public", "everyone"].includes(targetPlayerName.toLowerCase()) && !targetPlayerInfo) return {
     message: messages.PlayerNotFound2,
     status: CustomCommandStatus.Failure
   }
@@ -78,15 +79,15 @@ Utils.registerCommand(commandInformation, (origin, targetPlayerName: string) => 
         s.data.bounds.lz === d.bounds.lz &&
         s.data.bounds.rz === d.bounds.rz
       )) as LandSubdivision;
-      Utils.changePermissions(sub, targetPlayerName, "permissionTrust");
+      Utils.changePermissions(sub, targetPlayerName, "permissionTrust", targetPlayerInfo?.id);
     } else {
-      Utils.changePermissions(land, targetPlayerName, "permissionTrust");
+      Utils.changePermissions(land, targetPlayerName, "permissionTrust", targetPlayerInfo?.id);
     }
     lands = lands.map(l => l.id === land.id ? land : l);
   } else {
    for (let land of lands.filter(data => data.owner?.id === player.persistentId)) {
       land.members = land.members || [];
-      Utils.changePermissions(land, targetPlayerName, "permissionTrust");
+      Utils.changePermissions(land, targetPlayerName, "permissionTrust", targetPlayerInfo?.id);
     }
   }
   

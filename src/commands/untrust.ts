@@ -41,9 +41,10 @@ Utils.registerCommand(commandInformation, (origin, targetPlayerName: string) => 
   const s = Utils.isSubLand(player);
   const isAdmin = player.playerPermissionLevel === 2;
   const isOwner = c?.owner?.id === player.persistentId;
+  const targetPlayerInfo: LandPlayerProperties = Database.fetch("landlocker:players", true).find((data: LandPlayerProperties) => data.name === targetPlayerName)
   let lands: LandInformation[] | null = Database.fetch("landlocker:claims", true) as LandInformation[];
   
-  if(!["all", "public"].includes(targetPlayerName.toLowerCase()) && (!(Database.fetch("landlocker:players", true) as LandPlayerProperties[]).some(data => data.name.toLowerCase() === targetPlayerName.toLowerCase()))) return {
+  if(!["all", "public"].includes(targetPlayerName.toLowerCase()) && !targetPlayerInfo) return {
     message: messages.PlayerNotFound2,
     status: CustomCommandStatus.Failure
   }
@@ -75,16 +76,16 @@ Utils.registerCommand(commandInformation, (origin, targetPlayerName: string) => 
         s.data.bounds.lz === d.bounds.lz &&
         s.data.bounds.rz === d.bounds.rz
       )) as LandSubdivision;
-      Utils.changePermissions(sub, targetPlayerName, "untrust");
+      Utils.changePermissions(sub, targetPlayerName, "untrust", targetPlayerInfo?.id);
     } else {
-      Utils.changePermissions(land, targetPlayerName, "untrust");
+      Utils.changePermissions(land, targetPlayerName, "untrust", targetPlayerInfo?.id);
     }
     lands = lands.map(l => l.id === land.id ? land : l);
   } else {
     lands = lands.filter(v => v.owner?.id === player.persistentId);
     for (let land of lands) {
       land.members = land.members || [];
-      Utils.changePermissions(land, targetPlayerName, "untrust");
+      Utils.changePermissions(land, targetPlayerName, "untrust", targetPlayerInfo?.id);
     }
   }
   

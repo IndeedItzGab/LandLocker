@@ -238,9 +238,6 @@ export class Utils {
     return null;
   }
 
-
-  // !!!!!!!!!!!!!! NOT DONE !!!!!!!!!!!!!!!!!!
-  // ! The isSubdivision is still ignored, it should NOT be ignored
   static isOverlappingLand(player: Player, bounds: LandBounds, landID?: string, subdivisionIndex?: number): LandInformation | LandSubdivision | null {
     bounds.lx = bounds.lx ? bounds.lx : player.location.x-5;
     bounds.rx = bounds.rx ? bounds.rx : player.location.x+5;
@@ -250,8 +247,6 @@ export class Utils {
     const lands: LandInformation[] = Database.fetch("landlocker:claims", true);
     const land: LandInformation | undefined = lands.find((data: LandInformation) => landID !== data.id && data.bounds.lx <= bounds.rx && data.bounds.rx >= bounds.lx && data.bounds.lz <= bounds.rz && data.bounds.rz >= bounds.lz && data.world === player.dimension.id);
     const subdivision: LandSubdivision | undefined= land?.subdivisions.some((data: LandSubdivision, index: number) => index !== subdivisionIndex &&  data.bounds.lx <= bounds.rx && data.bounds.rx >= bounds.lx && data.bounds.lz <= bounds.rz && data.bounds.rz >= bounds.lz && land.world === player.dimension.id) as LandSubdivision | undefined;
-
-    
 
     if(land) {
       if(subdivisionIndex && subdivision) 
@@ -275,7 +270,7 @@ export class Utils {
     return Math.floor(claimBlocks - claimedLandBlocks)
   }
 
-  static changePermissions(land: LandInformation | LandSubdivision, targetName: string, type: BitType): void {
+  static changePermissions(land: LandInformation | LandSubdivision, targetName: string, type: BitType, persistentId: string | undefined): void {
     const existingMember = land.members.find(m => m.name === targetName);
 
     if(["all", "public", "everyone"].includes(targetName.toLowerCase())) {
@@ -291,11 +286,15 @@ export class Utils {
           existingMember.bits |= Bits.permissionTrust;
         } else {
           existingMember.bits &= ~(Bits.accessTrust | Bits.fullTrust | Bits.containerTrust);
-          if(type != "untrust") existingMember.bits |= Bits[type];
+
+          type != "untrust"
+            ? existingMember.bits |= Bits[type]
+            : land.members = land?.members.filter(d => d.name !== existingMember.name);
         }
       } else {
         land?.members.push({
           name: targetName,
+          id: persistentId,
           bits: Bits[type]
         })
       }

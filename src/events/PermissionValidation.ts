@@ -45,7 +45,7 @@ function permissionCheck(data: any, eventType: string) {
   (player.hasTag("landlocker:ignoringClaims") && isAdmin)) return;
 
   let dataToCheck: LandInformation | LandSubdivision = s ? s.data : c;
-  const permissions: number | undefined= dataToCheck.members.find((v: LandMember) => v.id === player.persistentId)?.bits ?? 0;
+  const permissions: number = dataToCheck.members.find((v: LandMember) => v.id === player.persistentId)?.bits ?? 0;
   const ownerName: string = !land.owner ? messages.OwnerNameForAdminClaims : land.owner.name
   const publicPermissions = dataToCheck.bits;
   const accessTrust: boolean = (permissions & Bits.accessTrust) !== 0;
@@ -58,19 +58,19 @@ function permissionCheck(data: any, eventType: string) {
   
   switch(eventType) {
     case "interact":
-      if(!accessTrust && (publicPermissions & Bits.accessTrust) === 0 && !containerTrust && (publicPermissions & Bits.containerTrust) === 0) {
-        if(data.block) {
-          if(!["button", "lever", "bed", "door", "cart", "boat", "crafting_table", "smithing_table"].some(v => blockEntity.typeId.includes(v)))
-            player.sendMessage(`§c${messages.NoAccessPermission.replace("{0}", ownerName)}`)
-        } else if (data.itemStack?.typeId === "minecraft:ender_pearl" && setting.claims["enderPearlsRequireAccessTrust"]) {
-          player.sendMessage(`§c${messages.NoAccessPermission.replace("{0}", ownerName)}`)
-        } else {
-          if(["cart", "boat"].some(v => blockEntity.typeId.includes(v))) return;
-          player.sendMessage(`§c${messages.NotYourPet.replace("{0}", ownerName)}`)
-        }
+      const isAllowed = (accessTrust ||(publicPermissions & Bits.accessTrust) !== 0);
+      if(containerTrust || publicPermissions & Bits.containerTrust) return;
+
+      if(data.block && isAllowed && !["button", "lever", "bed", "door", "cart", "boat", "crafting_table", "smithing_table"].some(v => blockEntity.typeId.includes(v))) {
+        player.sendMessage(`§c${messages.NoAccessPermission.replace("{0}", ownerName)}`)
+        data.cancel = true;
+      } else if (!isAllowed && data.itemStack?.typeId === "minecraft:ender_pearl" && setting.claims["enderPearlsRequireAccessTrust"]) {
+        player.sendMessage(`§c${messages.NoAccessPermission.replace("{0}", ownerName)}`)
+        data.cancel = true;
+      } else if(!isAllowed && ["cart", "boat"].some(v => blockEntity.typeId.includes(v))) {
+        player.sendMessage(`§c${messages.NotYourPet.replace("{0}", ownerName)}`)
         data.cancel = true;
       }
-      
       break;
     case "break":
       if((containerTrust || publicPermissions & Bits.containerTrust) && (blockEntity.hasTag("minecraft:crop") || ["minecraft:pumpkin_stem", "minecraft:melon_stem"].some(v => blockEntity.typeId.includes(v)))) return;
